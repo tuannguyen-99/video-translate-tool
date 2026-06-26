@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+release/
+resources/
+
+
+.yarn/
+.vscode/
+
+
+.DS_Store
+.eslintcache
+*.log*
