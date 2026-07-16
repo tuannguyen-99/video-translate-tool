@@ -1,17 +1,14 @@
 export default [
   {
     name: 'ffmpeg.exe',
-    version: '8.1.1',
-    url: 'https://github.com/yourname/yourrepo/releases/download/binaries/ffmpeg.exe'
+    url: 'https://github.com/tuannguyen-99/video-translate-tool/releases/download/scripts/ffmpeg.exe'
   },
   {
     name: 'ffprobe.exe',
-    version: '8.1.1',
-    url: 'https://github.com/yourname/yourrepo/releases/download/binaries/ffprobe.exe'
+    url: 'https://github.com/tuannguyen-99/video-translate-tool/releases/download/scripts/ffprobe.exe'
   },
   {
     name: 'yt-dlp.exe',
-    version: '2026.06.15',
-    url: 'https://github.com/yourname/yourrepo/releases/download/binaries/yt-dlp.exe'
+    url: 'https://github.com/tuannguyen-99/video-translate-tool/releases/download/scripts/yt-dlp.exe'
   }
 ]

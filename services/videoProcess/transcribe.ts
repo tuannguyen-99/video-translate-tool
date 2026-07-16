@@ -3,6 +3,7 @@ import path from 'path'
 import { app } from 'electron'
 
 import os from 'os'
+import { getModelPath } from '../setup/dowloadWhisper'
 
 const isWin = os.platform() === 'win32'
 const macos = app.isPackaged
@@ -14,11 +15,12 @@ const win = app.isPackaged
 const whisperPath = isWin ? win : macos
 
 export function transcribe(audioPath: string) {
-  console.log('Transcribing audio:', win, '??????aaa', whisperPath)
+  const modelPath = getModelPath()
+
   return new Promise((resolve, reject) => {
     const process = spawn(
       whisperPath, // macOS/Linux
-      [audioPath],
+      [audioPath, modelPath],
       {
         env: {
           ...global.process.env,

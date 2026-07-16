@@ -6,8 +6,10 @@ import os
 os.environ["PYTHONIOENCODING"] = "utf-8"
 audio_path = sys.argv[1]
 
+model_path = sys.argv[2] if len(sys.argv) > 2 else "deepdml/faster-whisper-large-v3-turbo-ct2"
+
 model = WhisperModel(
-    "small",
+    model_path,
     device="cpu",
     compute_type="int8"
 )

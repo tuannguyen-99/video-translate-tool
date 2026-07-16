@@ -7,9 +7,9 @@ os.environ["PYTHONIOENCODING"] = "utf-8"
 audio_path = sys.argv[1]
 
 model = WhisperModel(
-    "base",
+    "deepdml/faster-whisper-large-v3-turbo-ct2",
     device="cpu",
-    compute_type="int8"
+    compute_type="float16"
 )
 
 segments, info = model.transcribe(audio_path)

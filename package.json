@@ -1,27 +1,29 @@
 {
   "name": "tool-v2",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Auto Download video Douyin and transcribe audio to text",
   "main": "./out/main/index.js",
   "author": "Yoshino",
   "homepage": "https://electron-vite.org",
   "scripts": {
+    "postinstall1111111": "node scripts/download-binaries.js && electron-builder install-app-deps",
+    "build:python": "tsx services/build-python.ts",
+    "dev": "electron-vite dev",
+    "build:win": "electron-vite build && electron-builder --win",
+    "build:mac": "electron-vite build && electron-builder --mac",
     "format": "prettier --write .",
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "electron-vite preview",
-    "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
-    "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
-    "build:win": "electron-vite build && electron-builder --win",
-    "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "build:whisper": "python -m PyInstaller --onefile --collect-all faster_whisper transcribe.py",
     "build:translate:Win": "python -m PyInstaller --onefile translate.py --collect-all deep_translator",
-    "build:tts:Win": "python -m PyInstaller --onefile tts.py --collect-all edge_tts"
+    "build:tts:Win": "python -m PyInstaller --onefile tts.py --collect-all edge_tts",
+    "build:f2:win": "python -m PyInstaller --onefile --name download_douyin --collect-all f2 download_douyin.py"
   },
   "build": {
     "appId": "com.mmo.tool",
@@ -40,6 +42,10 @@
       {
         "from": "resources/bin",
         "to": "bin"
+      },
+      {
+        "from": "model",
+        "to": "model"
       }
     ],
     "files": [
@@ -59,6 +65,7 @@
     "ffprobe-static": "^3.1.0",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.16.0",
+    "polydl": "^0.3.0",
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {
@@ -66,7 +73,7 @@
     "@electron-toolkit/eslint-config-ts": "^3.1.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
     "@types/fluent-ffmpeg": "^2.1.28",
-    "@types/node": "^22.19.1",
+    "@types/node": "^26.0.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
