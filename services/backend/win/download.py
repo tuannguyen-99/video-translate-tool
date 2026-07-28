@@ -4,6 +4,24 @@ import json
 import os
 
 os.environ["PYTHONIOENCODING"] = "utf-8"
+os.environ["PYTHONUTF8"] = "1"
+
+# Ép stdout/stderr dùng UTF-8, tránh crash khi ghi ký tự Unicode
+# ra console Windows với codepage không hỗ trợ (vd: cp1252)
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+import logging
+
+# Tắt hẳn rich console logging của f2 — đây là nguyên nhân chính gây crash
+# UnicodeEncodeError khi hiển thị log màu/progress bar trên console Windows.
+# Vì mình chỉ cần kết quả JSON cuối cùng, không cần log đẹp của f2.
+from f2.log.logger import logger as f2_logger
+f2_logger.setLevel(logging.CRITICAL)
+f2_logger.handlers = []
+f2_logger.addHandler(logging.NullHandler())
+f2_logger.propagate = False
 
 from f2.apps.douyin.handler import DouyinHandler
 from f2.apps.douyin.dl import DouyinDownloader
@@ -26,7 +44,7 @@ async def main():
         },
         "cookie": cookie,
         "path": output_dir,
-        "naming": "{create}_{desc}_{aweme_id}",
+        "naming": "{aweme_id}",
     }
 
     handler = DouyinHandler(kwargs)
@@ -60,8 +78,14 @@ if __name__ == "__main__":
     try:
         result = asyncio.run(main())
         output = json.dumps(result, ensure_ascii=True)
+        # In kèm marker riêng để bên gọi (Electron) dễ tách JSON ra khỏi
+        # các dòng print/log linh tinh khác mà f2 có thể in thêm ra stdout
+        sys.stdout.buffer.write(b"###JSON_RESULT_START###")
         sys.stdout.buffer.write(output.encode("utf-8"))
+        sys.stdout.buffer.write(b"###JSON_RESULT_END###")
     except Exception as e:
         error_output = json.dumps({"status": "error", "message": str(e)}, ensure_ascii=True)
+        sys.stderr.buffer.write(b"###JSON_RESULT_START###")
         sys.stderr.buffer.write(error_output.encode("utf-8"))
+        sys.stderr.buffer.write(b"###JSON_RESULT_END###")
         sys.exit(1)

@@ -22,7 +22,7 @@ export function mergeTTS(segments: any[], outputPath: string) {
 
     const mixInputs = segments.map((_, index) => `[a${index}]`).join('')
 
-    filter += `${mixInputs}amix=inputs=${segments.length}:duration=longest`
+    filter += `${mixInputs}amix=inputs=${segments.length}:duration=longest,volume=${segments.length}`
 
     args.push('-filter_complex', filter, '-c:a', 'pcm_s16le', outputPath)
 

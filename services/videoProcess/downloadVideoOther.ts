@@ -10,8 +10,8 @@ function getCookiesPath() {
 function getDownloadDouyinPath(): string {
   const isDev = !app.isPackaged
   return isDev
-    ? path.join(__dirname, '../../resources/bin/download_douyin.exe')
-    : path.join(process.resourcesPath, 'bin/download_douyin.exe')
+    ? path.join(__dirname, '../../resources/bin/win/download_douyin.exe')
+    : path.join(process.resourcesPath, 'bin/win/download_douyin.exe')
 }
 
 interface DownloadResult {
@@ -31,6 +31,20 @@ export async function downloadVideoOther(url: string, output: string) {
   }
 
   return await downloadWithCookiesFile(cookiesPath, url, output)
+}
+
+function extractJsonResult(raw: string): DownloadResult {
+  const startMarker = '###JSON_RESULT_START###'
+  const endMarker = '###JSON_RESULT_END###'
+  const startIdx = raw.indexOf(startMarker)
+  const endIdx = raw.indexOf(endMarker)
+
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error(`Không tìm thấy marker JSON trong output: ${raw}`)
+  }
+
+  const jsonStr = raw.slice(startIdx + startMarker.length, endIdx)
+  return JSON.parse(jsonStr)
 }
 
 function downloadWithCookiesFile(
@@ -67,15 +81,15 @@ function downloadWithCookiesFile(
     proc.on('close', (code) => {
       if (code === 0) {
         try {
-          const result: DownloadResult = JSON.parse(stdoutData)
+          const result = extractJsonResult(stdoutData)
           resolve(result)
         } catch (e) {
           reject(new Error(`Không parse được kết quả trả về: ${stdoutData}`))
         }
       } else {
-        // Thử parse lỗi JSON từ stderr (script ghi lỗi dạng JSON ra stderr)
+        // Thử parse lỗi JSON từ stderr (script ghi lỗi dạng JSON kèm marker ra stderr)
         try {
-          const errorResult: DownloadResult = JSON.parse(stderrData)
+          const errorResult = extractJsonResult(stderrData)
           reject(new Error(errorResult.message || 'Tải video thất bại'))
         } catch (e) {
           reject(new Error(`download_douyin.exe thoát với mã lỗi ${code}: ${stderrData}`))

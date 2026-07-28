@@ -451,23 +451,54 @@ const App = () => {
     )
   }
 
+  const outputDir = ({
+    name,
+    folder,
+    isName = true,
+    outputPathDir
+  }: {
+    name?: string
+    folder?: string
+    isName?: boolean
+    outputPathDir: string
+  }): string => {
+    if (!isName) {
+      return outputPathDir
+    }
+    if (folder) {
+      return `${outputPathDir}\\${folder}\\${name}`
+    } else {
+      return `${outputPathDir}\\${name}`
+    }
+  }
+
   async function processJob(job) {
-    const outputPath = `${output}\\${Date.now()}`
     //download video
     updateJob(job.id, {
       status: 'running',
       step: 'download'
     })
 
-    const video = await window.api.downloadVideoOther(job.url, `${outputPath}`)
+    const outputPathDir = `${output}\\${Date.now()}`
+
+    const video = await window.api.downloadVideoOther(
+      job.url,
+      outputDir({ isName: false, outputPathDir })
+    )
 
     console.log('???????video', video)
-    // tách audio
+    // tách audios
     updateJob(job.id, {
       step: 'extract'
     })
 
-    const audio = await await ipcRenderer.invoke('extract-audio', video, output)
+    const inputVideo = `${video?.output_dir}\\${video?.aweme_id}_video.mp4`
+
+    const audio = await await ipcRenderer.invoke(
+      'extract-audio',
+      inputVideo,
+      outputDir({ isName: false, outputPathDir })
+    )
 
     //speech to text
     updateJob(job.id, {
@@ -492,7 +523,7 @@ const App = () => {
       translated: translated[index]
     }))
 
-    const srtPath = `${outputPath}-subtitles.srt`
+    const srtPath = outputDir({ name: 'subtitles.srt', outputPathDir })
 
     const srtResult = await window.api.createSrt(resultTranslate, srtPath)
 
@@ -509,7 +540,7 @@ const App = () => {
     const updated: any = [...chunks]
 
     for (let i = 0; i < updated.length; i++) {
-      const outputTTSPath = `${outputPath}-tts-${i}.wav`
+      const outputTTSPath = outputDir({ name: `tts-${i}.wav`, outputPathDir })
 
       await window.api.textToSpeech(updated[i].translated, outputTTSPath)
 
@@ -524,7 +555,7 @@ const App = () => {
       if (duration > target) {
         const speed = duration / target
 
-        const fixedPath = `${outputPath}-tts_fixed-${i}.wav`
+        const fixedPath = outputDir({ name: `tts_fixed-${i}.wav`, outputPathDir })
 
         // Luôn truyền target làm giới hạn cứng -> tránh dồn lệch cộng dồn về sau
         await window.api.speedUpAudio(updated[i].audioPath, fixedPath, speed, target)
@@ -533,7 +564,7 @@ const App = () => {
 
         updated[i].ttsDuration = await window.api.getDuration(fixedPath)
       } else {
-        updated[i].audioPath = `${outputPath}-tts-${i}.wav`
+        updated[i].audioPath = outputDir({ name: `tts-${i}.wav`, outputPathDir })
         updated[i].ttsDuration = duration
       }
     }
@@ -564,10 +595,17 @@ const App = () => {
       step: 'merge'
     })
 
-    const mergedTTS = await window.api.mergeTTS(fixedSegments, `${outputPath}-merged_tts.wav`)
+    const mergedTTS = await window.api.mergeTTS(
+      fixedSegments,
+      outputDir({ name: 'merged_tts.wav', outputPathDir })
+    )
 
-    const finalOutput = `${outputPath}-finalVideo.mp4`
-    await window.api.replaceAudio(video, mergedTTS, srtResult, finalOutput)
+    const finalOutput = outputDir({
+      name: `finalVideo-${video?.aweme_id}.mp4`,
+      folder: 'result',
+      outputPathDir
+    })
+    await window.api.replaceAudio(inputVideo, mergedTTS, srtResult, finalOutput)
 
     updateJob(job.id, {
       status: 'success',
@@ -630,7 +668,7 @@ const App = () => {
               <textarea
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="Nhập url video phải xuống dòng"
+                placeholder="Nhập url video Douyin/TikTok (có thể nhập nhiều url, cách nhau bằng dấu ,)"
                 className="w-full h-72 bg-slate-800 rounded-2xl p-4 outline-none resize-none"
               />
 
