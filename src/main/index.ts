@@ -11,6 +11,13 @@ import { replaceAudio } from '../../services/videoProcess/finalVideo'
 import { downloadVideo } from '../../services/videoProcess/downloadVideo'
 import { speedUpAudio } from '../../services/videoProcess/speedUpAudio'
 import { createSrt } from '../../services/videoProcess/createSrt'
+import { uploadCookies } from '../../services/common/upload-cookies'
+import { installPython, isPythonInstalled } from '../../services/setup/pythonSetup'
+import { downloadWhisper } from '../../services/setup/dowloadWhisper'
+import { isWhisperInstalled } from '../../services/setup/dowloadWhisper'
+import { checkAllDependencies } from '../../services/setup/checkDependence'
+import { mixBackgroundMusic } from '../../services/videoProcess/mixBackgroundMusic'
+import { downloadVideoOther } from '../../services/videoProcess/downloadVideoOther'
 function createWindow(): void {
   // Create the browser window.
   // const mainWindow = new BrowserWindow({
@@ -36,6 +43,8 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/index.js')
     }
   })
+
+  mainWindow.maximize()
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
@@ -155,6 +164,42 @@ ipcMain.handle('speedUpAudio', async (_, file: string, outputPath: string, speed
 ipcMain.handle('createSrt', async (_, segments: any[], outputPath: string) => {
   const result = await createSrt(segments, outputPath)
   return result
+})
+
+ipcMain.handle('upload-cookies', async () => {
+  const result = await uploadCookies()
+  return result
+})
+
+ipcMain.handle('check-python-installed', () => {
+  return isPythonInstalled()
+})
+
+ipcMain.handle('install-python', (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (win) installPython(win)
+  return { started: true }
+})
+
+ipcMain.handle('check-whisper-installed', () => {
+  return isWhisperInstalled()
+})
+
+ipcMain.handle('download-whisper', (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (win) downloadWhisper(win)
+  return { started: true }
+})
+
+ipcMain.handle('check-all-dependencies', () => {
+  return checkAllDependencies()
+})
+
+ipcMain.handle('mix-background-music', (_event, voicePath, musicPath, outputPath, volume) => {
+  return mixBackgroundMusic(voicePath, musicPath, outputPath, volume)
+})
+ipcMain.handle('downloadVideoOther', (_event, url, outputPath) => {
+  return downloadVideoOther(url, outputPath)
 })
 
 // Quit when all windows are closed, except on macOS. There, it's common

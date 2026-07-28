@@ -1,5 +1,7 @@
 import { spawn } from 'child_process'
 import { getFFmpegPath } from '../../utils/getFfmpegPath'
+import fs from 'fs'
+import path from 'path'
 
 export function replaceAudio(
   videoPath: string,
@@ -10,6 +12,13 @@ export function replaceAudio(
   const subtitleFilter = subtitlePath.replace(/\\/g, '/')
 
   return new Promise((resolve, reject) => {
+    // Đảm bảo thư mục chứa output tồn tại trước khi ffmpeg ghi file vào đó,
+    // vì ffmpeg không tự tạo thư mục cha (khác lệnh mkdir -p)
+    const outputDir = path.dirname(outputPath)
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true })
+    }
+
     const ffmpeg = spawn(getFFmpegPath(), [
       '-y',
 

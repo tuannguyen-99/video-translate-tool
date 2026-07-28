@@ -3,6 +3,8 @@ dist/
 out/
 release/
 resources/
+services/backend/win/build/
+services/backend/win/logs/
 
 
 .yarn/

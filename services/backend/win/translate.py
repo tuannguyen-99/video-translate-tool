@@ -1,5 +1,6 @@
 import sys
 import json
+import time
 from deep_translator import GoogleTranslator
 import os
 
